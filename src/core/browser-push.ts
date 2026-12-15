@@ -1,4 +1,4 @@
-import webPush from "web-push";
+import * as webPush from "web-push";
 import type { BrowserPushConfigResponse, BrowserPushStatusResponse, BrowserPushSubscription, BrowserPushSubscriptionResponse, NotificationListItem } from "@listen/contracts";
 import { createLogger } from "@pablozaiden/webapp/server";
 import {

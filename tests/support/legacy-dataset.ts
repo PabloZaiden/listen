@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { createHash, createHmac } from "node:crypto";
 import { join } from "node:path";
-import webPush from "web-push";
+import * as webPush from "web-push";
 import { fixturePasskey } from "./passkey";
 
 // Supported multi-user schema snapshot. SQL is fixture setup, never an assertion surface.
