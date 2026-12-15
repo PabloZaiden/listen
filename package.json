@@ -15,18 +15,19 @@
     "tsc": "mkdir -p .cache/tsc && bunx tsc --noEmit --pretty false --incremental --tsBuildInfoFile .cache/tsc/build.tsbuildinfo"
   },
   "dependencies": {
-    "@pablozaiden/webapp": "github:PabloZaiden/webapp#1edfbc32b3fe24b89476d2b1532e502755ff129d",
+    "@pablozaiden/webapp": "github:PabloZaiden/webapp#f74716c12d3f5904403b47ebf002dad5ae57f17b",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1",
-    "web-push": "3.6.7",
+    "web-push": "4.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@simplewebauthn/server": "14.0.3",
-    "@types/bun": "1.4.3",
-    "@types/react": "19.3.0",
+    "@simplewebauthn/server": "14.2.1",
+    "@types/bun": "1.4.5",
+    "@types/css-tree": "3.2.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/web-push": "3.6.4",
     "typescript": "7.0.2"

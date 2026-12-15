@@ -1,6 +1,6 @@
 ---
 name: webapp
-version: 0.6.0
+version: 0.6.11
 description: 'Build and validate Bun/React apps with @pablozaiden/webapp: storage-free server/client framing, app policy and optional auth bonuses, explicit preferences, UI, realtime, assets, lifecycle and Bun.WebView.'
 ---
 
@@ -34,6 +34,10 @@ catalog. Use immutable dependency pins with synchronized manifests/lockfiles.
 
 - One Bun process serves React, HTTP and WS. Keep native Bun hot reload; no
   separate frontend server. Apps declare compatible `react` and `react-dom`.
+- Keep generated HTML and its fixed-scale viewport framework-owned across
+  development, compiled/static clients and PWAs. Browsers honoring the scaling
+  tokens cannot pinch-to-zoom; normal scrolling remains enabled. Do not add
+  app-owned HTML or global touch handlers to enforce zoom policy.
 - Core startup does not open SQLite, initialize accounts or read durable
   configuration. Core UI is memory-only without an explicit preference adapter.
 - Apps own all identity/account/role/resource policy, auth routes/screens,
@@ -46,6 +50,17 @@ catalog. Use immutable dependency pins with synchronized manifests/lockfiles.
 - `request(req,server?)` returns Response or undefined before generic dispatch
   and document fallback. A successful upgrade consumes the request. Select
   custom WS handlers with `data.webappSocketHandler`; they are not realtime.
+- Configure listener-wide Bun send buffering with `server.websocket`:
+  `backpressureLimit` and `closeOnBackpressureLimit`. Omitted values retain Bun
+  defaults; `backpressureLimit:0` explicitly disables the ceiling and can exhaust
+  memory without consumer flow control. Named `websockets` entries select
+  callbacks, not listener options; preserve framework dispatch, realtime delivery
+  limits and transport cleanup.
+- Enable negotiated textual HTTP gzip with `server.compression:true`; it is
+  opt-in and shares the framework response path for assets and app hooks.
+  Preserve cache/Vary/weak-ETag revalidation. Downloads, ranges, encoded bodies,
+  binary media and SSE remain uncompressed; use `Cache-Control:no-transform`
+  for other sensitive or latency-critical streams. See the server guide.
 - Routes default private and fail closed without an app identity. Explicit
   public intent and realtime `access:"public"` are for deliberately public apps.
   Generic `policy` is opaque app data, not a second framework policy registry.
@@ -93,6 +108,15 @@ in app-owned adapters, not silently convert/reset them.
 - Configure only needed request/connect/resourceUrl/saveResource/runtime hooks.
   Resource hooks receive `kind:"resource"|"websocket"`. Dispose capability/blob
   handles on stale completion, replacement and unmount.
+- `ResourceImage` loads transport-provided URLs with anonymous CORS by default.
+  Authorize private HTTP image endpoints and permit the client origin through
+  CORS; do not make resources public or relax resource-policy headers to embed
+  them. Explicit `crossOrigin` options and direct blob/data sources are preserved.
+- Failed resource images reacquire their URL for one automatic retry while
+  visible and online, including lazy images whose original capability expired.
+  Failed images and the shell's public logo also retry on later foreground,
+  focus or online events. Successful images are not reloaded. Do not add app
+  retry loops, extend capabilities, or reload the whole page for image recovery.
 - Runtime supplies stable snapshots `{scope,generation,ready,error?,logLevel,
   logLevelFromEnv?}`. Scope is a cache namespace, not identity authority.
   Advance generation on identity, credential and endpoint changes. Gate private
@@ -109,6 +133,14 @@ in app-owned adapters, not silently convert/reset them.
   default; preserve Light/System.
 - Server theme synchronization is app-injected through `WebAppRoot.theme` or
   `ThemeProvider.adapter` load/save callbacks. There is no implicit theme API.
+- `WebAppRoot` owns visual appearance separately from color mode. Rounded
+  Graphite is the default without a saved visual choice. Inject an appearance
+  adapter when preferences belong to an account; keep custom CSS opt-in and
+  preserve the `?safe-theme=1` recovery path.
+- Inject account-backed pins through `sidebar.pinning.provider`; Webapp owns
+  their UI and async lifecycle, while apps own persistence and invalidation.
+  The local preference provider remains the default. Injected providers never
+  synchronize with or fall back to local pin storage.
 - `WebAppRoot` composes shell/visual Settings, not login/admin/session screens.
   Supply Settings sections/rows or `routes.settings` for app composition.
 
@@ -118,8 +150,10 @@ in app-owned adapters, not silently convert/reset them.
   top-level `Page`; `layout="full"` handles viewport content. Never duplicate
   the fixed framework title or override internal content geometry.
 - Make ordinary actions subtle/unboxed; primary emphasis is explicit.
-  Prefer direct actions when space permits, ellipsis for meaningful secondary
-  groups/constrained space. Reserve danger emphasis for final confirmation.
+  Prefer direct actions when space permits. Title-bar menus use a bulleted-list
+  glyph matching native `list.bullet`; other menus retain ellipsis for meaningful
+  secondary groups/constrained space. Preserve contextual accessible names.
+  Reserve danger emphasis for final confirmation.
 - All destructive deletes use `ConfirmDialog` before the mutation. Support
   Escape, X and Cancel, focus and mobile scroll.
 - Settings has identity at left and controls/actions right, vertically centered.
@@ -128,14 +162,35 @@ in app-owned adapters, not silently convert/reset them.
   Never click a hidden app submit button to work around shell composition.
 - Dialog footers align right, wrap right when needed; never reverse/left-stack
   on mobile. Use shared list/form/tool layouts instead of consumer CSS recipes.
+- Use `FloatingPanel` for anchored popup content; it repositions when content
+  or its anchor changes size. Do not add app-owned positioning or loading-height fixes.
 - Keep labels/status/errors concise. Do not show internal operational IDs or
   UUID fallback names unless needed for an actual user task.
 - Use framework `useToast` for transient feedback; persistent errors/loading
   belong inline. Do not create another toast queue/provider.
 - Preserve native toolbar/header actions and mobile safe-area layout. Use
   `max(spacing, inset)` rather than stacking duplicate bottom clearance.
+  Only top-band occlusions may replace top clearance; full-height side regions
+  retain the separate top safe area.
+- Use `useVisualViewport` and opt-in focus-preserving buttons when custom
+  keyboard-driven content needs them; leave keyboard activation native.
 - Sidebar ready snapshots control pin retirement. Temporary loading/error
   must not delete pins. Async producers/consumers own explicit ready/error state.
+- Injected pin providers retain unavailable references; snapshot reconciliation
+  updates presentation only and never deletes or rewrites their stored pins.
+- Let sidebar defaults align sibling disclosure controls. Only lists containing
+  expandable items reserve a compact gutter; leaf-only lists stay compact.
+  Keep item-child indentation fixed instead of accumulating depth-based margins.
+- Reuse `SidebarItemContent` for a custom subtitle or metadata instead of
+  rebuilding badge markup or targeting internal row geometry.
+- Let sidebar defaults reset tree/search scroll on every tab activation, including
+  the selected tab, without changing main-content scroll or adding app workarounds.
+- Opt sidebar items into `swipeActions`, or wrap list rows outside the sidebar
+  in `SwipeActions`, for a small set of quick actions. Webapp owns gestures and
+  click suppression; callbacks target the item without activating its route.
+  Apps own privacy/access filtering, single-open-tray coordination outside the
+  sidebar, pending state, errors, and delete confirmation. Reuse descriptors
+  from existing entity actions.
 - Review desktop/mobile, Dark/Light, narrow actions, scrolling and touch targets.
   Screenshot capture alone is not review.
 
