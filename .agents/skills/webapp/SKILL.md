@@ -1,6 +1,6 @@
 ---
 name: webapp
-version: 0.6.11
+version: 0.7.0
 description: 'Build and validate Bun/React apps with @pablozaiden/webapp: storage-free server/client framing, app policy and optional auth bonuses, explicit preferences, UI, realtime, assets, lifecycle and Bun.WebView.'
 ---
 
@@ -143,6 +143,10 @@ in app-owned adapters, not silently convert/reset them.
   synchronize with or fall back to local pin storage.
 - `WebAppRoot` composes shell/visual Settings, not login/admin/session screens.
   Supply Settings sections/rows or `routes.settings` for app composition.
+  `SettingsLayout` owns settings search and transient target scrolling/highlight
+  for both `SettingsView` and standalone categorized settings screens; supply
+  `keywords`/`searchItems` and `settingId` for custom panels instead of mounting
+  inactive categories.
 
 ## UI conventions
 
@@ -168,10 +172,15 @@ in app-owned adapters, not silently convert/reset them.
   UUID fallback names unless needed for an actual user task.
 - Use framework `useToast` for transient feedback; persistent errors/loading
   belong inline. Do not create another toast queue/provider.
-- Preserve native toolbar/header actions and mobile safe-area layout. Use
-  `max(spacing, inset)` rather than stacking duplicate bottom clearance.
-  Only top-band occlusions may replace top clearance; full-height side regions
-  retain the separate top safe area.
+- Preserve native toolbar/header actions and mobile safe-area layout. Under
+  native toolbar presentation, primary header actions stay visible in the web
+  header when they fit and are always published in `snapshot.primary` (without
+  duplicating matching overflow IDs) so they also remain available in the native
+  menu. On the web, primary actions are included in the header menu whenever it
+  is shown (other overflow actions exist or primary collapses). Use
+  `max(spacing, inset)` rather than stacking duplicate bottom clearance. Only
+  top-band occlusions may replace top clearance; full-height side regions retain
+  the separate top safe area.
 - Use `useVisualViewport` and opt-in focus-preserving buttons when custom
   keyboard-driven content needs them; leave keyboard activation native.
 - Sidebar ready snapshots control pin retirement. Temporary loading/error
@@ -183,8 +192,12 @@ in app-owned adapters, not silently convert/reset them.
   Keep item-child indentation fixed instead of accumulating depth-based margins.
 - Reuse `SidebarItemContent` for a custom subtitle or metadata instead of
   rebuilding badge markup or targeting internal row geometry.
-- Let sidebar defaults reset tree/search scroll on every tab activation, including
-  the selected tab, without changing main-content scroll or adding app workarounds.
+- Supply the complete authorized tree to `sidebar.getNodes` for empty search.
+  Keep frequent work at the root, mark secondary sections `destination: "explore"`
+  or `"shortcut"`, and use `drillDown` on route-backed parents. The shell owns
+  search, scoped navigation, return position, the pin shelf and footer action.
+  Search across destinations. Use `pinIcon` for compact pins and `hidePin` to
+  suppress a shortcut without removing its source or stored preference.
 - Opt sidebar items into `swipeActions`, or wrap list rows outside the sidebar
   in `SwipeActions`, for a small set of quick actions. Webapp owns gestures and
   click suppression; callbacks target the item without activating its route.
