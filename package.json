@@ -15,7 +15,7 @@
     "tsc": "mkdir -p .cache/tsc && bunx tsc --noEmit --pretty false --incremental --tsBuildInfoFile .cache/tsc/build.tsbuildinfo"
   },
   "dependencies": {
-    "@pablozaiden/webapp": "github:PabloZaiden/webapp#1271d942d123cacc8ec0d36a3cc8f4501100a442",
+    "@pablozaiden/webapp": "github:PabloZaiden/webapp#eaa78e614b4417d64faed4c9f8941f99c8682b43",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
