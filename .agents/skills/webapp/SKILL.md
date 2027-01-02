@@ -114,7 +114,7 @@ in app-owned adapters, not silently convert/reset them.
   them. Explicit `crossOrigin` options and direct blob/data sources are preserved.
 - Failed resource images reacquire their URL for one automatic retry while
   visible and online, including lazy images whose original capability expired.
-  Failed images and the shell's public logo also retry on later foreground,
+  Failed resource images also retry on later foreground,
   focus or online events. Successful images are not reloaded. Do not add app
   retry loops, extend capabilities, or reload the whole page for image recovery.
 - Runtime supplies stable snapshots `{scope,generation,ready,error?,logLevel,
