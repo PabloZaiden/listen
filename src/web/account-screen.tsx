@@ -4,7 +4,6 @@ import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequest
 import { appJson, Button, ErrorState, FormGroup, FormSection, Input, LoadingState, Page, WebAppRoot } from "@pablozaiden/webapp/web";
 import { accountStatusResponseSchema } from "@listen/contracts";
 import { acceptAccount, refreshAccount, useAccountState } from "./account-runtime";
-import listenLogo from "./icons/listen.svg";
 
 export async function enrollPasskey(replace: boolean, username?: string): Promise<void> {
   const path = replace ? "/api/account/passkey" : "/api/account/bootstrap";
@@ -68,7 +67,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   useEffect(() => { void refreshAccount(); }, []);
   if (account?.authenticated) return <>{children}</>;
   const screen = () => <AccountScreen />;
-  return <WebAppRoot appName="Listen" appIcon={listenLogo} homeRoute={{ view: "inbox" }}
+  return <WebAppRoot appName="Listen" homeRoute={{ view: "inbox" }}
     sidebar={{ getNodes: () => [], search: false, pinning: false }}
     routes={{ inbox: screen, sources: screen, notification: screen, settings: screen }}
     header={{ renderTitle: () => "Listen" }} />;
